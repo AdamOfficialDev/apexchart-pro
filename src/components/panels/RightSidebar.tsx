@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BookOpen, Gauge, Layers, ListFilter } from 'lucide-react';
+import { Bell, BookOpen, Gauge, Layers, ListFilter, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { RightSidebarTab, useTradingStore } from '@/store/useTradingStore';
 import { AlertsPanel } from './AlertsPanel';
@@ -37,25 +37,60 @@ export const RightSidebar: React.FC = () => {
     window.addEventListener('mouseup', onUp);
   };
 
+  const tabTitle =
+    rightTab === 'watchlist'
+      ? 'Watchlist'
+      : rightTab === 'technicals'
+      ? 'Technical Signals'
+      : rightTab === 'orderbook'
+      ? 'Order Book'
+      : rightTab === 'alerts'
+      ? 'Price Alerts'
+      : 'Object Tree';
+
   return (
     <div className="relative flex h-full shrink-0">
       {rightTab !== null && (
         <div
-          style={{ width: rightWidth }}
-          className="fixed bottom-8 right-[44px] top-11 z-40 overflow-hidden border-l border-slate-200/80 bg-white shadow-2xl sm:static sm:bottom-auto sm:right-auto sm:top-auto sm:z-auto sm:h-full sm:shadow-none dark:border-[#222836] dark:bg-[#0F131D]"
+          onClick={() => setRightTab(null)}
+          aria-hidden="true"
+          className="fixed inset-0 top-11 z-30 bg-black/45 backdrop-blur-[1px] lg:hidden"
+        />
+      )}
+
+      {rightTab !== null && (
+        <div
+          style={{ '--right-sidebar-w': `${rightWidth}px` } as React.CSSProperties}
+          className="fixed bottom-9 right-[44px] top-11 z-40 flex w-[min(320px,calc(100vw-44px))] flex-col overflow-hidden border-l border-slate-200/80 bg-white shadow-2xl lg:static lg:bottom-auto lg:right-auto lg:top-auto lg:z-auto lg:h-full lg:w-[var(--right-sidebar-w)] lg:shadow-none dark:border-[#222836] dark:bg-[#0F131D]"
         >
           <div
             onMouseDown={startResize}
             title="Drag to resize sidebar"
-            className="group hidden sm:flex absolute inset-y-0 left-0 z-30 w-[5px] cursor-ew-resize items-center justify-center transition-colors hover:bg-[#2962FF]/35"
+            className="group hidden lg:flex absolute inset-y-0 left-0 z-30 w-[5px] cursor-ew-resize items-center justify-center transition-colors hover:bg-[#2962FF]/35"
           >
             <div className="h-8 w-[2px] rounded-full bg-transparent transition-colors group-hover:bg-[#2962FF]" />
           </div>
-          {rightTab === 'watchlist' && <WatchlistPanel />}
-          {rightTab === 'orderbook' && <OrderBookPanel />}
-          {rightTab === 'alerts' && <AlertsPanel />}
-          {rightTab === 'technicals' && <TechnicalsPanel />}
-          {rightTab === 'objects' && <ObjectTreePanel />}
+
+          <div className="flex lg:hidden items-center justify-between border-b border-slate-200/80 px-3 py-1.5 dark:border-[#222836]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#787B86]">
+              {tabTitle}
+            </span>
+            <button
+              onClick={() => setRightTab(null)}
+              aria-label="Close panel"
+              className="rounded-md p-1 text-[#787B86] hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-[#181D2A] dark:hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="flex-1 min-h-0 overflow-hidden">
+            {rightTab === 'watchlist' && <WatchlistPanel />}
+            {rightTab === 'orderbook' && <OrderBookPanel />}
+            {rightTab === 'alerts' && <AlertsPanel />}
+            {rightTab === 'technicals' && <TechnicalsPanel />}
+            {rightTab === 'objects' && <ObjectTreePanel />}
+          </div>
         </div>
       )}
 

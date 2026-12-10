@@ -232,7 +232,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
       className={cn(
-        'pointer-events-auto absolute z-40 flex max-w-[95%] flex-wrap items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 px-2 py-1.5 shadow-xl backdrop-blur-md dark:border-[#283044] dark:bg-[#161B26]/95',
+        'pointer-events-auto absolute z-40 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 px-2 py-1.5 shadow-xl backdrop-blur-md dark:border-[#283044] dark:bg-[#161B26]/95',
         pos === null && 'left-1/2 top-3 -translate-x-1/2',
         isDragging && 'ring-1 ring-[#2962FF]/50 shadow-2xl select-none'
       )}
@@ -244,7 +244,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
         onDoubleClick={resetPosition}
         title="Drag to move toolbar (Double-click to reset)"
         className={cn(
-          'flex h-6 w-5 touch-none items-center justify-center rounded-md text-[#787B86] transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-[#222938] dark:hover:text-white',
+          'flex h-7 w-6 sm:h-6 sm:w-5 touch-none items-center justify-center rounded-md text-[#787B86] transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-[#222938] dark:hover:text-white',
           isDragging ? 'cursor-grabbing text-[#2962FF]' : 'cursor-grab'
         )}
       >
@@ -262,7 +262,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
           type="button"
           onClick={() => setColorMenu(!colorMenu)}
           title="Color"
-          className="flex h-6 w-6 items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-[#2A2E39]"
+          className="flex h-7 w-7 sm:h-6 sm:w-6 touch-manipulation items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-[#2A2E39]"
         >
           <span
             className="h-3.5 w-3.5 rounded-sm border border-white/25"
@@ -270,7 +270,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
           />
         </button>
         {colorMenu && (
-          <div className="absolute left-0 top-8 z-50 flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-2 shadow-xl dark:border-[#2A2E39] dark:bg-[#1E222D]">
+          <div className="absolute left-0 top-8 z-50 flex items-center gap-2 sm:gap-1.5 rounded-lg border border-slate-200 bg-white p-2 shadow-xl dark:border-[#2A2E39] dark:bg-[#1E222D]">
             {SWATCHES.map((c) => (
               <button
                 key={c}
@@ -281,7 +281,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
                 }}
                 style={{ backgroundColor: c }}
                 className={cn(
-                  'h-4 w-4 rounded-full transition hover:scale-110',
+                  'h-5 w-5 sm:h-4 sm:w-4 touch-manipulation rounded-full transition hover:scale-110',
                   drawing.color === c && 'ring-2 ring-white ring-offset-1 ring-offset-[#1E222D]'
                 )}
               />
@@ -290,7 +290,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
               type="color"
               value={drawing.color}
               onChange={(e) => updateDrawing(symbol, drawing.id, { color: e.target.value })}
-              className="h-5 w-5 cursor-pointer border-0 bg-transparent p-0"
+              className="h-6 w-6 sm:h-5 sm:w-5 cursor-pointer border-0 bg-transparent p-0"
             />
           </div>
         )}
@@ -303,7 +303,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
             type="button"
             onClick={() => updateDrawing(symbol, drawing.id, { lineWidth: w })}
             className={cn(
-              'flex h-6 w-6 items-center justify-center rounded font-mono text-[10px] font-semibold transition',
+              'flex h-7 w-7 sm:h-6 sm:w-6 touch-manipulation items-center justify-center rounded font-mono text-[10px] font-semibold transition',
               drawing.lineWidth === w
                 ? 'bg-[#2962FF]/20 text-[#2962FF]'
                 : 'text-slate-500 hover:bg-slate-100 dark:text-[#787B86] dark:hover:bg-[#2A2E39] dark:hover:text-[#D1D4DC]'
@@ -324,7 +324,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
             onClick={() => updateDrawing(symbol, drawing.id, { lineStyle: st.id })}
             title={st.label}
             className={cn(
-              'flex h-6 items-center justify-center rounded px-1.5 text-[10px] font-medium transition',
+              'flex h-7 sm:h-6 touch-manipulation items-center justify-center rounded px-2 sm:px-1.5 text-[10px] font-medium transition',
               (drawing.lineStyle ?? 'solid') === st.id
                 ? 'bg-[#2962FF]/20 text-[#2962FF]'
                 : 'text-slate-500 hover:bg-slate-100 dark:text-[#787B86] dark:hover:bg-[#2A2E39] dark:hover:text-[#D1D4DC]'
@@ -342,7 +342,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
             type="button"
             onClick={handleExecuteRR}
             title="Auto-calculate risk lot size and place order"
-            className="inline-flex items-center gap-1 rounded bg-[#00D4AA]/15 px-2 py-0.5 text-[10px] font-bold text-[#00D4AA] hover:bg-[#00D4AA] hover:text-slate-950 transition"
+            className="inline-flex h-7 sm:h-6 touch-manipulation items-center gap-1 rounded bg-[#00D4AA]/15 px-2 py-0.5 text-[10px] font-bold text-[#00D4AA] hover:bg-[#00D4AA] hover:text-slate-950 transition"
           >
             <Zap className="h-3 w-3" />
             <span>Execute {drawing.riskPercent ?? 1}%</span>
@@ -356,7 +356,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
         type="button"
         onClick={() => setEditingDrawingId(drawing.id)}
         title="Full Drawing Settings"
-        className="flex h-6 items-center gap-1 rounded px-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#2A2E39]"
+        className="flex h-7 sm:h-6 touch-manipulation items-center gap-1 rounded px-2 sm:px-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#2A2E39]"
       >
         <Settings2 className="h-3.5 w-3.5 text-[#2962FF]" />
         <span className="hidden sm:inline">Settings</span>
@@ -367,7 +367,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
         onClick={() => updateDrawing(symbol, drawing.id, { locked: !drawing.locked })}
         title={drawing.locked ? 'Unlock' : 'Lock'}
         className={cn(
-          'flex h-6 w-6 items-center justify-center rounded transition',
+          'flex h-7 w-7 sm:h-6 sm:w-6 touch-manipulation items-center justify-center rounded transition',
           drawing.locked
             ? 'bg-amber-500/20 text-amber-400'
             : 'text-slate-500 hover:bg-slate-100 dark:text-[#787B86] dark:hover:bg-[#2A2E39] dark:hover:text-[#D1D4DC]'
@@ -380,7 +380,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
         type="button"
         onClick={() => duplicateDrawing(symbol, drawing.id)}
         title="Clone Drawing"
-        className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100 dark:text-[#787B86] dark:hover:bg-[#2A2E39] dark:hover:text-[#D1D4DC]"
+        className="flex h-7 w-7 sm:h-6 sm:w-6 touch-manipulation items-center justify-center rounded text-slate-500 hover:bg-slate-100 dark:text-[#787B86] dark:hover:bg-[#2A2E39] dark:hover:text-[#D1D4DC]"
       >
         <Copy className="h-3.5 w-3.5" />
       </button>
@@ -389,7 +389,7 @@ export const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ 
         type="button"
         onClick={() => removeDrawing(symbol, drawing.id)}
         title="Delete Drawing (Del)"
-        className="flex h-6 w-6 items-center justify-center rounded text-[#F23645] hover:bg-[#F23645]/15"
+        className="flex h-7 w-7 sm:h-6 sm:w-6 touch-manipulation items-center justify-center rounded text-[#F23645] hover:bg-[#F23645]/15"
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>

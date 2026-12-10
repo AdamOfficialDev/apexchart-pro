@@ -18,6 +18,7 @@ export const IndicatorsModal: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState<(typeof IND_CATS)[number]>('All');
+  const [mobileView, setMobileView] = useState<'catalog' | 'active'>('catalog');
 
   const activePane = useMemo(
     () => panes.find((p) => p.id === activePaneId) ?? panes[0],
@@ -55,24 +56,24 @@ export const IndicatorsModal: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="apex-modal-card flex h-[min(560px,88vh)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/[0.98] dark:border-[#262E40] dark:bg-[#131823]/[0.98]"
+        className="apex-modal-card flex h-[min(580px,90dvh)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/[0.98] dark:border-[#262E40] dark:bg-[#131823]/[0.98]"
       >
-        <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-3.5 dark:border-[#22293A]">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3 sm:px-5 sm:py-3.5 dark:border-[#22293A]">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#00D4AA]/12 text-[#00D4AA] ring-1 ring-[#00D4AA]/25">
               <Activity className="h-4 w-4" />
             </div>
-            <div>
-              <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                 Indicators, Metrics & Strategies
               </h2>
-              <p className="flex items-center gap-1 text-[11px] font-medium text-[#089981]">
-                <Unlock className="h-3 w-3" />
-                Unlimited indicators • Full Inputs, Source, Offset & Style control
+              <p className="flex items-center gap-1 truncate text-[10px] sm:text-[11px] font-medium text-[#089981]">
+                <Unlock className="h-3 w-3 shrink-0" />
+                <span className="truncate">Unlimited indicators • Full Inputs, Source &amp; Style</span>
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <kbd className="hidden sm:inline rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#787B86] dark:border-[#283144] dark:bg-[#0D111A]">
               ESC
             </kbd>
@@ -86,8 +87,41 @@ export const IndicatorsModal: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid flex-1 min-h-0 grid-cols-1 md:grid-cols-12">
-          <div className="flex flex-col border-b border-slate-200/80 md:col-span-7 md:border-b-0 md:border-r dark:border-[#22293A] min-h-0">
+        {/* Mobile Catalog / Active Switcher */}
+        <div className="grid grid-cols-2 gap-1 border-b border-slate-200/80 bg-slate-50/70 p-1.5 md:hidden dark:border-[#22293A] dark:bg-[#0D111A]/80">
+          <button
+            type="button"
+            onClick={() => setMobileView('catalog')}
+            className={cn(
+              'rounded-lg py-1.5 text-xs font-semibold transition',
+              mobileView === 'catalog'
+                ? 'bg-[#2962FF] text-white shadow-sm'
+                : 'text-slate-600 dark:text-[#8E96A8]'
+            )}
+          >
+            Indicator Library
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView('active')}
+            className={cn(
+              'rounded-lg py-1.5 text-xs font-semibold transition',
+              mobileView === 'active'
+                ? 'bg-[#2962FF] text-white shadow-sm'
+                : 'text-slate-600 dark:text-[#8E96A8]'
+            )}
+          >
+            Active on Chart ({activePane.indicators.length})
+          </button>
+        </div>
+
+        <div className="flex flex-1 min-h-0 flex-col md:grid md:grid-cols-12">
+          <div
+            className={cn(
+              'flex-1 flex-col border-b border-slate-200/80 md:col-span-7 md:flex md:border-b-0 md:border-r dark:border-[#22293A] min-h-0',
+              mobileView === 'catalog' ? 'flex' : 'hidden'
+            )}
+          >
             <div className="space-y-2.5 border-b border-slate-200/80 p-3.5 dark:border-[#22293A]">
               <div className="relative">
                 <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#787B86]" />
@@ -155,7 +189,12 @@ export const IndicatorsModal: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-col md:col-span-5 min-h-0 bg-slate-50/60 dark:bg-[#0D111A]/80">
+          <div
+            className={cn(
+              'flex-1 flex-col md:col-span-5 md:flex min-h-0 bg-slate-50/60 dark:bg-[#0D111A]/80',
+              mobileView === 'active' ? 'flex' : 'hidden'
+            )}
+          >
             <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-[#787B86] dark:border-[#22293A]">
               <span>Active on Chart</span>
               <span className="rounded-md bg-[#2962FF]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#4C82FF]">

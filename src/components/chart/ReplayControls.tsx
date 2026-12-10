@@ -29,8 +29,8 @@ export const ReplayControls: React.FC = () => {
   const maxIdx = Math.max(5, replay.totalBars - 1);
 
   return (
-    <div className="pointer-events-auto absolute bottom-10 left-1/2 z-30 -translate-x-1/2">
-      <div className="glass-panel flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/40 bg-white/95 px-3 py-1.5 shadow-2xl dark:bg-[#1E222D]/95">
+    <div className="pointer-events-auto absolute bottom-10 left-1/2 z-30 w-max max-w-[calc(100%-16px)] -translate-x-1/2">
+      <div className="glass-panel flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-amber-500/40 bg-white/95 px-2.5 sm:px-3 py-1.5 shadow-2xl dark:bg-[#1E222D]/95">
         <div className="flex items-center gap-1.5 pr-1">
           <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
           <span className="text-[11px] font-bold tracking-wider text-amber-400 uppercase">

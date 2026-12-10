@@ -209,8 +209,8 @@ export const DrawingToolbar: React.FC = () => {
     }
     const rect = el.getBoundingClientRect();
     const estHeight = Math.min(340, toolCount * 32 + 40);
-    const top = Math.max(44, Math.min(rect.top, window.innerHeight - estHeight - 12));
-    const left = rect.right + 6;
+    const top = Math.max(48, Math.min(rect.top, window.innerHeight - estHeight - 12));
+    const left = Math.max(8, Math.min(rect.right + 6, window.innerWidth - 268));
     setColorPos(null);
     setFlyout({ groupId, top, left });
   };
@@ -317,8 +317,8 @@ export const DrawingToolbar: React.FC = () => {
             }
             const rect = e.currentTarget.getBoundingClientRect();
             setColorPos({
-              top: Math.max(44, Math.min(rect.top, window.innerHeight - 50)),
-              left: rect.right + 6,
+              top: Math.max(48, Math.min(rect.top, window.innerHeight - 54)),
+              left: Math.max(8, Math.min(rect.right + 6, window.innerWidth - 220)),
             });
           }}
           title="Default Drawing Color"
@@ -415,7 +415,7 @@ export const DrawingToolbar: React.FC = () => {
       {flyout && flyoutMeta && (
         <div
           style={{ top: flyout.top, left: flyout.left }}
-          className="glass-popover animate-slideRight fixed z-[60] w-64 rounded-xl border border-slate-200/80 bg-white/95 py-1.5 dark:border-[#262C3D] dark:bg-[#161B26]/95"
+          className="glass-popover animate-slideRight fixed z-[60] w-64 max-w-[calc(100vw-58px)] rounded-xl border border-slate-200/80 bg-white/95 py-1.5 dark:border-[#262C3D] dark:bg-[#161B26]/95"
         >
           <div className="border-b border-slate-100 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#787B86] dark:border-[#242B3A]">
             {flyoutMeta.label} ({flyoutTools.length})
@@ -432,7 +432,7 @@ export const DrawingToolbar: React.FC = () => {
                     setFlyout(null);
                   }}
                   className={cn(
-                    'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-all duration-150',
+                    'flex w-full items-center justify-between rounded-lg px-2.5 py-2 sm:py-1.5 text-left text-xs transition-all duration-150 touch-manipulation',
                     sel
                       ? 'bg-[#2962FF]/15 font-semibold text-[#2962FF]'
                       : 'text-slate-700 hover:translate-x-0.5 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]'
@@ -458,7 +458,7 @@ export const DrawingToolbar: React.FC = () => {
       {colorPos && (
         <div
           style={{ top: colorPos.top, left: colorPos.left }}
-          className="glass-popover animate-slideRight fixed z-[60] flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/95 p-2.5 dark:border-[#262C3D] dark:bg-[#161B26]/95"
+          className="glass-popover animate-slideRight fixed z-[60] flex flex-wrap items-center gap-2 max-w-[calc(100vw-58px)] rounded-xl border border-slate-200/80 bg-white/95 p-2.5 dark:border-[#262C3D] dark:bg-[#161B26]/95"
         >
           {PALETTE_COLORS.map((c) => (
             <button

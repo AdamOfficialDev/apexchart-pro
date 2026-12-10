@@ -14,6 +14,7 @@ import {
   LayoutGrid,
   Maximize2,
   Moon,
+  MoreHorizontal,
   PanelLeft,
   PlayCircle,
   Rows2,
@@ -96,7 +97,7 @@ export const TopToolbar: React.FC = () => {
   const symbolInfo = useMemo(() => getSymbolInfo(activePane.symbol), [activePane.symbol]);
   const liveQuote = quotes[activePane.symbol];
 
-  const [openMenu, setOpenMenu] = useState<'tf' | 'style' | 'layout' | 'smart' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'tf' | 'style' | 'layout' | 'smart' | 'more' | null>(null);
   const navRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -128,9 +129,9 @@ export const TopToolbar: React.FC = () => {
   return (
     <header
       ref={navRef}
-      className="glass-panel relative z-40 flex h-11 w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200/80 bg-white/95 px-2.5 shadow-[0_1px_0_rgba(0,0,0,0.03)] dark:border-[#222836] dark:bg-[#0F131D]/95 dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.03)]"
+      className="glass-panel relative z-40 flex h-11 w-full shrink-0 items-center justify-between gap-1 sm:gap-1.5 border-b border-slate-200/80 bg-white/95 px-1.5 sm:px-2.5 shadow-[0_1px_0_rgba(0,0,0,0.03)] dark:border-[#222836] dark:bg-[#0F131D]/95 dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.03)]"
     >
-      <div className="flex min-w-0 items-center gap-1">
+      <div className="flex flex-1 min-w-0 items-center gap-0.5 sm:gap-1">
         {/* Mobile Drawing Bar Toggle */}
         <button
           onClick={() => setMobileDrawingBarOpen(!mobileDrawingBarOpen)}
@@ -146,7 +147,7 @@ export const TopToolbar: React.FC = () => {
         </button>
 
         {/* Brand */}
-        <div className="hidden sm:flex shrink-0 items-center gap-2 pr-1.5">
+        <div className="hidden sm:flex shrink-0 items-center gap-2 pr-1">
           <div className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#2962FF] via-[#2563EB] to-[#00D4AA] text-white shadow-glowBlue ring-1 ring-white/20">
             <Sparkles className="h-3.5 w-3.5" />
             <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-white bg-[#00D4AA] dark:border-[#0F131D]" />
@@ -164,16 +165,16 @@ export const TopToolbar: React.FC = () => {
         {/* Symbol Search */}
         <button
           onClick={() => setSearchModalOpen(true)}
-          className="group flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-transparent bg-slate-100/70 px-2.5 py-1 text-left transition-all duration-150 hover:border-slate-200 hover:bg-slate-100 active:scale-[0.97] dark:bg-[#181D2A]/80 dark:hover:border-[#2C3344] dark:hover:bg-[#1E2434]"
+          className="group flex shrink-0 items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg border border-slate-200/70 bg-slate-100/80 px-2 sm:px-2.5 py-1 text-left transition-all duration-150 hover:border-[#2962FF]/40 hover:bg-slate-100 active:scale-[0.97] dark:border-[#242B3D] dark:bg-[#181D2A]/90 dark:hover:border-[#2962FF]/50 dark:hover:bg-[#1E2434]"
         >
           <Search className="h-3.5 w-3.5 shrink-0 text-[#787B86] transition-colors group-hover:text-[#2962FF]" />
-          <span className="text-xs font-bold tracking-tight text-slate-900 dark:text-white">
+          <span className="max-w-[110px] sm:max-w-none truncate text-xs font-bold tracking-tight text-slate-900 dark:text-white">
             {symbolInfo.displaySymbol}
           </span>
           {liveQuote && (
             <span
               className={cn(
-                'hidden md:inline rounded px-1.5 py-[1px] font-mono text-[11px] font-semibold tabular-nums transition-colors',
+                'hidden md:inline shrink-0 rounded px-1.5 py-[1px] font-mono text-[11px] font-semibold tabular-nums transition-colors',
                 liveQuote.changePercent >= 0
                   ? 'bg-[#089981]/12 text-[#089981]'
                   : 'bg-[#F23645]/12 text-[#F23645]'
@@ -182,7 +183,7 @@ export const TopToolbar: React.FC = () => {
               {formatPrice(liveQuote.price, symbolInfo.precision)}
             </span>
           )}
-          <kbd className="hidden 2xl:inline rounded border border-slate-200 bg-white px-1.5 py-[1px] font-mono text-[9px] font-medium text-[#787B86] shadow-sm dark:border-[#2A3142] dark:bg-[#0F131D]">
+          <kbd className="hidden 2xl:inline shrink-0 rounded border border-slate-200 bg-white px-1.5 py-[1px] font-mono text-[9px] font-medium text-[#787B86] shadow-sm dark:border-[#2A3142] dark:bg-[#0F131D]">
             ⌘K
           </kbd>
         </button>
@@ -192,7 +193,7 @@ export const TopToolbar: React.FC = () => {
           onClick={() => setCompareModalOpen(true)}
           title="Compare / Overlay Symbol (%)"
           className={cn(
-            'hidden sm:inline-flex shrink-0 items-center justify-center rounded p-1.5 transition',
+            'hidden xl:inline-flex shrink-0 items-center justify-center rounded p-1.5 transition',
             activePane.compareSymbol
               ? 'bg-amber-500/15 text-amber-400'
               : 'text-[#787B86] hover:bg-slate-100 dark:hover:bg-[#1E222D] dark:hover:text-[#D1D4DC]'
@@ -201,7 +202,7 @@ export const TopToolbar: React.FC = () => {
           <GitCompare className="h-3.5 w-3.5" />
         </button>
 
-        <div className="h-5 w-px shrink-0 bg-slate-200 dark:bg-[#2A2E39]" />
+        <div className="hidden sm:block h-5 w-px shrink-0 bg-slate-200 dark:bg-[#2A2E39]" />
 
         {/* All Timeframes */}
         <div className="relative flex shrink-0 items-center gap-0.5">
@@ -226,7 +227,7 @@ export const TopToolbar: React.FC = () => {
             onClick={() => setOpenMenu(openMenu === 'tf' ? null : 'tf')}
             title="All Timeframes (Seconds to Monthly)"
             className={cn(
-              'flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-xs font-medium transition-all duration-150 active:scale-95',
+              'flex shrink-0 items-center gap-0.5 sm:gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-xs font-medium transition-all duration-150 active:scale-95',
               openMenu === 'tf'
                 ? 'bg-[#2962FF]/15 text-[#2962FF] ring-1 ring-[#2962FF]/30'
                 : 'text-slate-600 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#181D2A]'
@@ -241,7 +242,7 @@ export const TopToolbar: React.FC = () => {
           </button>
 
           {openMenu === 'tf' && (
-            <div className="glass-popover animate-popIn origin-top-left absolute left-0 top-10 z-50 w-72 rounded-xl border border-slate-200/80 bg-white/95 p-3 dark:border-[#262C3D] dark:bg-[#161B26]/95">
+            <div className="glass-popover animate-popIn origin-top-left fixed left-2 right-2 top-12 sm:absolute sm:left-0 sm:right-auto sm:top-10 z-50 sm:w-72 max-h-[calc(100dvh-64px)] overflow-y-auto rounded-xl border border-slate-200/80 bg-white/95 p-3 dark:border-[#262C3D] dark:bg-[#161B26]/95">
               <div className="mb-2 flex items-center justify-between px-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#787B86]">
                   All Timeframes Unlocked
@@ -308,7 +309,7 @@ export const TopToolbar: React.FC = () => {
           )}
         </div>
 
-        <div className="h-5 w-px shrink-0 bg-slate-200 dark:bg-[#2A2E39]" />
+        <div className="hidden sm:block h-5 w-px shrink-0 bg-slate-200 dark:bg-[#2A2E39]" />
 
         {/* Chart Type (incl. Footprint!) */}
         <div className="relative shrink-0">
@@ -316,7 +317,7 @@ export const TopToolbar: React.FC = () => {
             onClick={() => setOpenMenu(openMenu === 'style' ? null : 'style')}
             title="Chart Style (Candles, Heikin Ashi, Footprint)"
             className={cn(
-              'flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium transition-all duration-150 active:scale-95',
+              'flex items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg px-1.5 sm:px-2 py-1 text-xs font-medium transition-all duration-150 active:scale-95',
               activePane.chartStyle === 'footprint'
                 ? 'bg-[#00D4AA]/15 text-[#00D4AA] ring-1 ring-[#00D4AA]/30'
                 : 'text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#181D2A]'
@@ -332,7 +333,7 @@ export const TopToolbar: React.FC = () => {
           </button>
 
           {openMenu === 'style' && (
-            <div className="glass-popover animate-popIn origin-top-left absolute left-0 top-10 z-50 w-56 rounded-xl border border-slate-200/80 bg-white/95 p-1.5 dark:border-[#262C3D] dark:bg-[#161B26]/95">
+            <div className="glass-popover animate-popIn origin-top-left fixed left-2 right-2 top-12 sm:absolute sm:left-0 sm:right-auto sm:top-10 z-50 sm:w-56 rounded-xl border border-slate-200/80 bg-white/95 p-1.5 dark:border-[#262C3D] dark:bg-[#161B26]/95">
               {CHART_STYLES.map((cs) => (
                 <button
                   key={cs.id}
@@ -362,16 +363,16 @@ export const TopToolbar: React.FC = () => {
           )}
         </div>
 
-        <div className="h-5 w-px shrink-0 bg-slate-200 dark:bg-[#2A2E39]" />
+        <div className="hidden sm:block h-5 w-px shrink-0 bg-slate-200 dark:bg-[#2A2E39]" />
 
         <button
           onClick={() => setIndicatorsModalOpen(true)}
           title="Indicators & Strategies"
-          className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-slate-700 transition-all duration-150 hover:bg-slate-100 active:scale-95 dark:text-[#D1D4DC] dark:hover:bg-[#181D2A]"
+          className="flex shrink-0 items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg px-1 sm:px-2 py-1 text-xs font-medium text-slate-700 transition-all duration-150 hover:bg-slate-100 active:scale-95 dark:text-[#D1D4DC] dark:hover:bg-[#181D2A]"
         >
           <Activity className="h-3.5 w-3.5 shrink-0 text-[#00D4AA]" />
           <span className="hidden lg:inline">Indicators</span>
-          <span className="rounded-md bg-[#2962FF]/15 px-1.5 py-[1px] font-mono text-[10px] font-bold text-[#2962FF] ring-1 ring-[#2962FF]/25">
+          <span className="rounded-md bg-[#2962FF]/15 px-1 sm:px-1.5 py-[1px] font-mono text-[10px] font-bold text-[#2962FF] ring-1 ring-[#2962FF]/25">
             {activePane.indicators.length}
           </span>
         </button>
@@ -381,7 +382,7 @@ export const TopToolbar: React.FC = () => {
             onClick={() => setOpenMenu(openMenu === 'smart' ? null : 'smart')}
             title="Smart AI Overlays, RSI Divergence Pro & Sessions"
             className={cn(
-              'flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold transition-all duration-150 active:scale-95',
+              'flex items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg px-1.5 sm:px-2.5 py-1 text-xs font-semibold transition-all duration-150 active:scale-95',
               activeSmartCount > 0 || openMenu === 'smart'
                 ? 'bg-[#00D4AA]/15 text-[#00D4AA] ring-1 ring-[#00D4AA]/35 shadow-glowCyan'
                 : 'text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#181D2A]'
@@ -397,7 +398,7 @@ export const TopToolbar: React.FC = () => {
           </button>
 
           {openMenu === 'smart' && (
-            <div className="glass-popover animate-popIn origin-top-left absolute left-0 top-10 z-50 w-76 rounded-xl border border-slate-200/80 bg-white/95 p-2.5 dark:border-[#262C3D] dark:bg-[#161B26]/95">
+            <div className="glass-popover animate-popIn origin-top-left fixed left-2 right-2 top-12 sm:absolute sm:left-0 sm:right-auto sm:top-10 z-50 sm:w-76 max-h-[calc(100dvh-64px)] overflow-y-auto rounded-xl border border-slate-200/80 bg-white/95 p-2.5 dark:border-[#262C3D] dark:bg-[#161B26]/95">
               <div className="mb-1.5 flex items-center justify-between px-1.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#00D4AA]">
                   Smart Quant & Divergence
@@ -482,11 +483,10 @@ export const TopToolbar: React.FC = () => {
             </div>
           )}
         </div>
-
         <button
           onClick={() => setTemplatesModalOpen(true)}
           title="Chart & Indicator Templates"
-          className="hidden md:inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#1E222D]"
+          className="hidden xl:inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#1E222D]"
         >
           <Bookmark className="h-3.5 w-3.5 shrink-0 text-[#2962FF]" />
           <span className="hidden 2xl:inline">Templates</span>
@@ -496,25 +496,25 @@ export const TopToolbar: React.FC = () => {
           onClick={() => (replay.enabled ? exitReplayMode() : enterReplayMode(activePane.id))}
           title="Bar Replay Mode"
           className={cn(
-            'flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold transition-all duration-150 active:scale-95',
+            'hidden sm:flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold transition-all duration-150 active:scale-95',
             replay.enabled
               ? 'bg-amber-500 text-slate-950 shadow-[0_0_14px_-2px_rgba(245,158,11,0.65)]'
               : 'text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#181D2A]'
           )}
         >
           <PlayCircle className="h-3.5 w-3.5 shrink-0" />
-          <span className="hidden md:inline">Replay</span>
+          <span className="hidden xl:inline">Replay</span>
           {replay.enabled && <span className="h-1.5 w-1.5 rounded-full bg-slate-950 animate-pulse" />}
         </button>
       </div>
 
       {/* Right Cluster */}
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
         <button
           onClick={() => openChartSettingsTab('feeds')}
           title="Configure Live Data Feeds & Twelve Data API Key"
           className={cn(
-            'hidden sm:inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 active:scale-95',
+            'hidden md:inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-semibold transition-all duration-150 active:scale-95',
             hasTdKey
               ? 'bg-[#089981]/15 text-[#089981] ring-1 ring-[#089981]/30'
               : 'bg-amber-500/12 text-amber-400 ring-1 ring-amber-500/25 hover:bg-amber-500/20'
@@ -527,14 +527,14 @@ export const TopToolbar: React.FC = () => {
             )}
           />
           <Database className="h-3 w-3 shrink-0" />
-          <span>{hasTdKey ? 'TD API' : 'Feeds'}</span>
+          <span className="hidden lg:inline">{hasTdKey ? 'TD API' : 'Feeds'}</span>
         </button>
 
         <button
           onClick={() => updateChartSettings({ showQuickTrade: !chartSettings.showQuickTrade })}
           title="Toggle One-Click Buy/Sell Buttons"
           className={cn(
-            'hidden lg:inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition-all duration-150 active:scale-95',
+            'hidden xl:inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition-all duration-150 active:scale-95',
             chartSettings.showQuickTrade
               ? 'bg-[#2962FF]/15 text-[#2962FF] ring-1 ring-[#2962FF]/30'
               : 'text-[#787B86] hover:bg-slate-100 dark:hover:bg-[#181D2A]'
@@ -549,7 +549,7 @@ export const TopToolbar: React.FC = () => {
             onClick={() => setOpenMenu(openMenu === 'layout' ? null : 'layout')}
             title="Multi-Chart Layouts & Sync"
             className={cn(
-              'flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium transition-all duration-150 active:scale-95',
+              'flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 sm:px-2 py-1 text-xs font-medium transition-all duration-150 active:scale-95',
               layout !== '1x1'
                 ? 'bg-[#2962FF]/15 text-[#2962FF] ring-1 ring-[#2962FF]/30'
                 : 'text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#181D2A]'
@@ -558,12 +558,12 @@ export const TopToolbar: React.FC = () => {
             <Grid2X2 className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline font-mono text-[11px]">{layout}</span>
             <ChevronDown
-              className={cn('h-3 w-3 text-[#787B86] transition-transform duration-200', openMenu === 'layout' && 'rotate-180')}
+              className={cn('hidden sm:block h-3 w-3 text-[#787B86] transition-transform duration-200', openMenu === 'layout' && 'rotate-180')}
             />
           </button>
 
           {openMenu === 'layout' && (
-            <div className="glass-popover animate-popIn origin-top-right absolute right-0 top-10 z-50 w-60 rounded-xl border border-slate-200/80 bg-white/95 p-2.5 dark:border-[#262C3D] dark:bg-[#161B26]/95">
+            <div className="glass-popover animate-popIn origin-top-right fixed right-2 top-12 sm:absolute sm:right-0 sm:top-10 z-50 w-60 max-w-[calc(100vw-16px)] max-h-[calc(100dvh-64px)] overflow-y-auto rounded-xl border border-slate-200/80 bg-white/95 p-2.5 dark:border-[#262C3D] dark:bg-[#161B26]/95">
               <div className="mb-1.5 px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#787B86]">
                 Multi-Chart Grid
               </div>
@@ -636,7 +636,7 @@ export const TopToolbar: React.FC = () => {
         <button
           onClick={() => openChartSettingsTab('symbol')}
           title="Chart Settings"
-          className="shrink-0 rounded-lg p-1.5 text-[#787B86] transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:hover:bg-[#181D2A] dark:hover:text-white"
+          className="hidden sm:inline-flex shrink-0 rounded-lg p-1.5 text-[#787B86] transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:hover:bg-[#181D2A] dark:hover:text-white"
         >
           <Settings2 className="h-4 w-4" />
         </button>
@@ -644,7 +644,7 @@ export const TopToolbar: React.FC = () => {
         <button
           onClick={triggerSnapshot}
           title="Export PNG Snapshot"
-          className="hidden sm:inline-flex shrink-0 rounded-lg p-1.5 text-[#787B86] transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:hover:bg-[#181D2A] dark:hover:text-white"
+          className="hidden lg:inline-flex shrink-0 rounded-lg p-1.5 text-[#787B86] transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:hover:bg-[#181D2A] dark:hover:text-white"
         >
           <Camera className="h-4 w-4" />
         </button>
@@ -652,7 +652,7 @@ export const TopToolbar: React.FC = () => {
         <button
           onClick={toggleTheme}
           title="Toggle Dark / Light Theme"
-          className="shrink-0 rounded-lg p-1.5 text-[#787B86] transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:hover:bg-[#181D2A] dark:hover:text-white"
+          className="hidden sm:inline-flex shrink-0 rounded-lg p-1.5 text-[#787B86] transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:hover:bg-[#181D2A] dark:hover:text-white"
         >
           {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
         </button>
@@ -660,7 +660,7 @@ export const TopToolbar: React.FC = () => {
         <button
           onClick={() => setShortcutsModalOpen(true)}
           title="Keyboard Shortcuts (?)"
-          className="hidden md:inline-flex shrink-0 rounded-lg p-1.5 text-[#787B86] transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:hover:bg-[#181D2A] dark:hover:text-white"
+          className="hidden xl:inline-flex shrink-0 rounded-lg p-1.5 text-[#787B86] transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:hover:bg-[#181D2A] dark:hover:text-white"
         >
           <Keyboard className="h-4 w-4" />
         </button>
@@ -668,10 +668,177 @@ export const TopToolbar: React.FC = () => {
         <button
           onClick={toggleFullscreen}
           title="Fullscreen (Shift+F)"
-          className="hidden md:inline-flex shrink-0 rounded-lg p-1.5 text-[#787B86] transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:hover:bg-[#181D2A] dark:hover:text-white"
+          className="hidden xl:inline-flex shrink-0 rounded-lg p-1.5 text-[#787B86] transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:hover:bg-[#181D2A] dark:hover:text-white"
         >
           <Maximize2 className="h-4 w-4" />
         </button>
+
+        {/* Responsive Overflow Menu for Mobile & Tablet (< xl) */}
+        <div className="relative xl:hidden shrink-0">
+          <button
+            onClick={() => setOpenMenu(openMenu === 'more' ? null : 'more')}
+            title="More Tools & Settings"
+            aria-label="More Tools & Settings"
+            className={cn(
+              'flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-150 active:scale-90',
+              openMenu === 'more'
+                ? 'bg-[#2962FF]/15 text-[#2962FF] ring-1 ring-[#2962FF]/30'
+                : 'text-[#787B86] hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-[#181D2A] dark:hover:text-white'
+            )}
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
+
+          {openMenu === 'more' && (
+            <div className="glass-popover animate-popIn origin-top-right fixed right-2 top-12 sm:absolute sm:right-0 sm:top-10 z-50 w-56 max-w-[calc(100vw-16px)] max-h-[calc(100dvh-64px)] overflow-y-auto rounded-xl border border-slate-200/80 bg-white/95 p-1.5 text-xs dark:border-[#262C3D] dark:bg-[#161B26]/95">
+              <button
+                onClick={() => {
+                  if (replay.enabled) exitReplayMode();
+                  else enterReplayMode(activePane.id);
+                  setOpenMenu(null);
+                }}
+                className="sm:hidden flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]"
+              >
+                <span className="flex items-center gap-2">
+                  <PlayCircle className="h-3.5 w-3.5 text-amber-400" />
+                  Bar Replay
+                </span>
+                {replay.enabled && (
+                  <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-400">
+                    ON
+                  </span>
+                )}
+              </button>
+
+              <button
+                onClick={() => {
+                  openChartSettingsTab('symbol');
+                  setOpenMenu(null);
+                }}
+                className="sm:hidden flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]"
+              >
+                <Settings2 className="h-3.5 w-3.5 text-[#787B86]" />
+                <span>Chart Settings</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  openChartSettingsTab('feeds');
+                  setOpenMenu(null);
+                }}
+                className="md:hidden flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]"
+              >
+                <span className="flex items-center gap-2">
+                  <Database className="h-3.5 w-3.5 text-amber-400" />
+                  <span>Data Feeds</span>
+                </span>
+                <span className="text-[10px] font-semibold text-[#787B86]">
+                  {hasTdKey ? 'TD API' : 'SIM/WS'}
+                </span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setCompareModalOpen(true);
+                  setOpenMenu(null);
+                }}
+                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]"
+              >
+                <span className="flex items-center gap-2">
+                  <GitCompare className="h-3.5 w-3.5 text-[#2962FF]" />
+                  <span>Compare Symbol</span>
+                </span>
+                {activePane.compareSymbol && (
+                  <span className="text-[10px] font-bold text-amber-400">ON</span>
+                )}
+              </button>
+
+              <button
+                onClick={() => {
+                  setTemplatesModalOpen(true);
+                  setOpenMenu(null);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]"
+              >
+                <Bookmark className="h-3.5 w-3.5 text-[#2962FF]" />
+                <span>Templates</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  updateChartSettings({ showQuickTrade: !chartSettings.showQuickTrade });
+                  setOpenMenu(null);
+                }}
+                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]"
+              >
+                <span className="flex items-center gap-2">
+                  <Zap className="h-3.5 w-3.5 text-[#00D4AA]" />
+                  <span>1-Click Trade</span>
+                </span>
+                <span
+                  className={cn(
+                    'rounded px-1.5 py-0.5 text-[9px] font-bold',
+                    chartSettings.showQuickTrade
+                      ? 'bg-[#2962FF]/20 text-[#2962FF]'
+                      : 'bg-slate-200 text-slate-500 dark:bg-[#222938] dark:text-[#787B86]'
+                  )}
+                >
+                  {chartSettings.showQuickTrade ? 'ON' : 'OFF'}
+                </span>
+              </button>
+
+              <button
+                onClick={() => {
+                  toggleTheme();
+                  setOpenMenu(null);
+                }}
+                className="sm:hidden flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]"
+              >
+                <span className="flex items-center gap-2">
+                  {theme === 'dark' ? (
+                    <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  ) : (
+                    <Moon className="h-3.5 w-3.5 text-[#787B86]" />
+                  )}
+                  <span>{theme === 'dark' ? 'Light Theme' : 'Dark Theme'}</span>
+                </span>
+              </button>
+
+              <button
+                onClick={() => {
+                  triggerSnapshot();
+                  setOpenMenu(null);
+                }}
+                className="lg:hidden flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]"
+              >
+                <Camera className="h-3.5 w-3.5 text-[#787B86]" />
+                <span>PNG Snapshot</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setShortcutsModalOpen(true);
+                  setOpenMenu(null);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]"
+              >
+                <Keyboard className="h-3.5 w-3.5 text-[#787B86]" />
+                <span>Keyboard Shortcuts</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  toggleFullscreen();
+                  setOpenMenu(null);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 dark:text-[#D1D4DC] dark:hover:bg-[#222938]"
+              >
+                <Maximize2 className="h-3.5 w-3.5 text-[#787B86]" />
+                <span>Fullscreen</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

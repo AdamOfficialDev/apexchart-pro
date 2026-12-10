@@ -159,6 +159,7 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
   const openChartSettingsTab = useTradingStore((s) => s.openChartSettingsTab);
   const setEditingIndicatorId = useTradingStore((s) => s.setEditingIndicatorId);
   const setSelectedDrawingId = useTradingStore((s) => s.setSelectedDrawingId);
+  const activeDrawingTool = useTradingStore((s) => s.activeDrawingTool);
 
   const maximizedPaneId = useTradingStore((s) => s.maximizedPaneId);
   const setMaximizedPaneId = useTradingStore((s) => s.setMaximizedPaneId);
@@ -530,6 +531,16 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
       },
     });
   }, [theme, chartSettings, tzPreset, tfMeta.seconds, pane.scaleMode]);
+
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    const isCursor = activeDrawingTool === 'cursor';
+    chart.applyOptions({
+      handleScroll: isCursor ? { vertTouchDrag: true } : false,
+      handleScale: isCursor ? { axisPressedMouseMove: true } : false,
+    });
+  }, [activeDrawingTool]);
 
   // 2. Fetch Historical Candles + Real Binance aggTrades for Footprint/CVD
   useEffect(() => {
@@ -1795,7 +1806,10 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
       )}
     >
       <div
-        className="relative flex-1 min-h-0 w-full"
+        className={cn(
+          'relative flex-1 min-h-0 w-full',
+          activeDrawingTool !== 'cursor' && 'touch-none select-none'
+        )}
         onMouseEnter={() => {
           setHoverChart(true);
           chartRef.current?.applyOptions({ crosshair: { horzLine: { visible: true } } });
@@ -1845,8 +1859,8 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
 
         {/* Top-Left Inline Legend */}
         <div
-          className={`pointer-events-none absolute top-2 z-20 flex max-w-[82%] flex-col gap-1.5 ${
-            isLeftScale ? 'left-20' : 'left-3'
+          className={`pointer-events-none absolute top-2 z-20 flex flex-col gap-1.5 ${
+            isLeftScale ? 'left-20 right-3' : 'left-3 right-20'
           }`}
         >
           <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
@@ -1925,67 +1939,79 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
             )}
 
             {activeBar && (
-              <div className="hidden sm:flex items-center gap-2 font-mono text-[11px] tabular-nums">
-                {chartSettings.showStatusOHLC && (
-                  <>
-                    <span className="text-[#787B86]">
-                      O
-                      <span className={cn('ml-0.5', isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
-                        {formatPrice(activeBar.open, effectivePrecision)}
-                      </span>
-                    </span>
-                    <span className="text-[#787B86]">
-                      H
-                      <span className={cn('ml-0.5', isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
-                        {formatPrice(activeBar.high, effectivePrecision)}
-                      </span>
-                    </span>
-                    <span className="text-[#787B86]">
-                      L
-                      <span className={cn('ml-0.5', isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
-                        {formatPrice(activeBar.low, effectivePrecision)}
-                      </span>
-                    </span>
-                    <span className="text-[#787B86]">
-                      C
-                      <span className={cn('ml-0.5', isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
-                        {formatPrice(activeBar.close, effectivePrecision)}
-                      </span>
-                    </span>
-                  </>
-                )}
-                {chartSettings.showStatusBarChange && (
-                  <span className={cn('font-semibold', isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
-                    {barChange >= 0 ? '+' : ''}
-                    {formatPrice(barChange, effectivePrecision)} ({barChange >= 0 ? '+' : ''}
-                    {barChangePct.toFixed(2)}%)
+              <>
+                <div className="sm:hidden inline-flex items-center gap-1 rounded-md border border-slate-200/70 bg-white/80 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums backdrop-blur dark:border-[#242B3D] dark:bg-[#141925]/80">
+                  <span className="text-slate-900 dark:text-white">
+                    {formatPrice(activeBar.close, effectivePrecision)}
                   </span>
-                )}
-                {chartSettings.showStatusVolume && (
-                  <span className="text-[#787B86]">
-                    Vol{' '}
-                    <span className="text-slate-700 dark:text-[#D1D4DC]">
-                      {formatCompactNumber(activeBar.volume)}
-                    </span>
+                  <span className={cn(isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
+                    {barChangePct >= 0 ? '+' : ''}
+                    {barChangePct.toFixed(2)}%
                   </span>
-                )}
-                <span className="text-[10px] text-[#787B86]">
-                  ({displayCandles.length} bars)
-                </span>
-              </div>
+                </div>
+
+                <div className="hidden sm:flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tabular-nums">
+                  {chartSettings.showStatusOHLC && (
+                    <>
+                      <span className="text-[#787B86]">
+                        O
+                        <span className={cn('ml-0.5', isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
+                          {formatPrice(activeBar.open, effectivePrecision)}
+                        </span>
+                      </span>
+                      <span className="text-[#787B86]">
+                        H
+                        <span className={cn('ml-0.5', isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
+                          {formatPrice(activeBar.high, effectivePrecision)}
+                        </span>
+                      </span>
+                      <span className="text-[#787B86]">
+                        L
+                        <span className={cn('ml-0.5', isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
+                          {formatPrice(activeBar.low, effectivePrecision)}
+                        </span>
+                      </span>
+                      <span className="text-[#787B86]">
+                        C
+                        <span className={cn('ml-0.5', isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
+                          {formatPrice(activeBar.close, effectivePrecision)}
+                        </span>
+                      </span>
+                    </>
+                  )}
+                  {chartSettings.showStatusBarChange && (
+                    <span className={cn('font-semibold', isBull ? 'text-[#089981]' : 'text-[#F23645]')}>
+                      {barChange >= 0 ? '+' : ''}
+                      {formatPrice(barChange, effectivePrecision)} ({barChange >= 0 ? '+' : ''}
+                      {barChangePct.toFixed(2)}%)
+                    </span>
+                  )}
+                  {chartSettings.showStatusVolume && (
+                    <span className="text-[#787B86]">
+                      Vol{' '}
+                      <span className="text-slate-700 dark:text-[#D1D4DC]">
+                        {formatCompactNumber(activeBar.volume)}
+                      </span>
+                    </span>
+                  )}
+                  <span className="text-[10px] text-[#787B86]">
+                    ({displayCandles.length} bars)
+                  </span>
+                </div>
+              </>
             )}
 
             <button
               onClick={() => openChartSettingsTab('symbol')}
               title="Chart Settings"
-              className="rounded p-0.5 text-[#787B86] hover:bg-white/10 hover:text-[#D1D4DC]"
+              className="rounded p-1 sm:p-0.5 text-[#787B86] hover:bg-white/10 hover:text-[#D1D4DC]"
             >
               <Settings2 className="h-3.5 w-3.5" />
             </button>
           </div>
 
           {chartSettings.showQuickTrade && lastBar && (
-            <div className="pointer-events-auto inline-flex w-fit items-center overflow-hidden rounded border border-slate-200/90 bg-white/90 shadow-sm backdrop-blur dark:border-[#2A2E39] dark:bg-[#131722]/90">
+            <div className="pointer-events-auto inline-flex w-fit items-center overflow-hidden rounded-lg border border-slate-200/90 bg-white/95 shadow-md backdrop-blur-md dark:border-[#283044] dark:bg-[#131824]/95">
               <button
                 onClick={() => {
                   const q = Number(quickQty) || 0.1;
@@ -1996,7 +2022,7 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
                     price: bidPrice,
                   });
                 }}
-                className="flex flex-col items-start px-2.5 py-0.5 text-left transition hover:bg-[#F23645]/15"
+                className="flex touch-manipulation flex-col items-start px-2.5 py-1 text-left transition hover:bg-[#F23645]/15 active:bg-[#F23645]/25"
               >
                 <span className="font-mono text-[11px] font-bold leading-tight text-[#F23645] tabular-nums">
                   {formatPrice(bidPrice, effectivePrecision)}
@@ -2010,7 +2036,7 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
                 value={quickQty}
                 onChange={(e) => setQuickQty(e.target.value)}
                 title="Quick Order Quantity"
-                className="h-full w-14 border-x border-slate-200 bg-transparent px-1 text-center font-mono text-[11px] font-semibold text-slate-900 outline-none dark:border-[#2A2E39] dark:text-[#D1D4DC]"
+                className="h-full w-14 border-x border-slate-200 bg-slate-50/50 px-1 py-1 text-center font-mono text-[11px] font-semibold text-slate-900 outline-none focus:bg-white dark:border-[#283044] dark:bg-[#0E121B]/60 dark:text-[#D1D4DC] dark:focus:bg-[#161C2B]"
               />
 
               <button
@@ -2023,7 +2049,7 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
                     price: askPrice,
                   });
                 }}
-                className="flex flex-col items-end px-2.5 py-0.5 text-right transition hover:bg-[#089981]/15"
+                className="flex touch-manipulation flex-col items-end px-2.5 py-1 text-right transition hover:bg-[#089981]/15 active:bg-[#089981]/25"
               >
                 <span className="font-mono text-[11px] font-bold leading-tight text-[#089981] tabular-nums">
                   {formatPrice(askPrice, effectivePrecision)}
@@ -2068,7 +2094,7 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
                         {ind.name}
                         {chartSettings.showIndicatorArgs && paramStr ? ` (${paramStr})` : ''}
                       </span>
-                      <div className="flex items-center gap-1 opacity-0 transition group-hover:opacity-100">
+                      <div className="flex items-center gap-1 opacity-100 sm:opacity-0 transition sm:group-hover:opacity-100">
                         <button
                           onClick={() => setEditingIndicatorId(ind.id)}
                           title="Indicator Settings"
@@ -2251,7 +2277,7 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
         <div
           onPointerDown={(e) => e.stopPropagation()}
           className={cn(
-            'pointer-events-auto absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-slate-200/80 bg-white/90 px-1.5 py-1 shadow-lg backdrop-blur transition-opacity duration-200 dark:border-[#2A2E39] dark:bg-[#1E222D]/95',
+            'pointer-events-auto absolute bottom-9 left-1/2 z-20 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-slate-200/80 bg-white/90 px-1.5 py-1 shadow-lg backdrop-blur transition-opacity duration-200 dark:border-[#2A2E39] dark:bg-[#1E222D]/95',
             hoverChart || scrolledAway ? 'opacity-100' : 'opacity-0 pointer-events-none'
           )}
         >
@@ -2364,9 +2390,9 @@ export const ChartPane: React.FC<ChartPaneProps> = ({ pane, isActive, isMultiPan
 
       <div
         onMouseDown={() => setSelectedDrawingId(null)}
-        className="flex h-7 w-full shrink-0 items-center justify-between border-t border-slate-200 bg-white px-2 text-[11px] dark:border-[#2A2E39] dark:bg-[#131722]"
+        className="flex h-7 w-full shrink-0 items-center justify-between gap-2 border-t border-slate-200 bg-white px-2 text-[11px] dark:border-[#2A2E39] dark:bg-[#131722]"
       >
-        <div className="flex items-center gap-0.5 overflow-x-auto no-scrollbar">
+        <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto no-scrollbar">
           {RANGE_PRESETS.map((preset) => (
             <button
               key={preset.label}

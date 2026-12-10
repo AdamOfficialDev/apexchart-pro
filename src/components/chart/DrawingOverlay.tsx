@@ -275,6 +275,15 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
   } | null>(null);
   const [textValue, setTextValue] = useState('');
   const [isBrushing, setIsBrushing] = useState(false);
+  const isBrushingRef = useRef(false);
+  const isErasingRef = useRef(false);
+  const activePointerIdRef = useRef<number | null>(null);
+  const pointerDownInfoRef = useRef<{
+    x: number;
+    y: number;
+    pointerType: string;
+    startedNewDraft: boolean;
+  } | null>(null);
   const brushPointsRef = useRef<DrawingPoint[]>([]);
 
   const [hoverInteractive, setHoverInteractive] = useState(false);
@@ -436,6 +445,10 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
     setRulerStart(null);
     setRulerEnd(null);
     setIsBrushing(false);
+    isBrushingRef.current = false;
+    isErasingRef.current = false;
+    activePointerIdRef.current = null;
+    pointerDownInfoRef.current = null;
     brushPointsRef.current = [];
   }, [activeTool, symbol]);
 
@@ -560,12 +573,13 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
   );
 
   const hitTestOrderLines = useCallback(
-    (sy: number): { kind: 'alert' | 'sl' | 'tp'; targetId: string } | null => {
+    (sy: number, touchFriendly = false): { kind: 'alert' | 'sl' | 'tp'; targetId: string } | null => {
+      const tol = touchFriendly ? 18 : 6;
       if (chartSettings.showAlertsOnChart) {
         for (const a of alerts) {
           if (!a.active || a.symbol !== symbol) continue;
           const ay = priceToY(a.price);
-          if (ay !== null && Math.abs(sy - ay) <= 6) {
+          if (ay !== null && Math.abs(sy - ay) <= tol) {
             return { kind: 'alert', targetId: a.id };
           }
         }
@@ -575,13 +589,13 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
           if (pos.symbol !== symbol) continue;
           if (pos.stopLoss) {
             const sly = priceToY(pos.stopLoss);
-            if (sly !== null && Math.abs(sy - sly) <= 6) {
+            if (sly !== null && Math.abs(sy - sly) <= tol) {
               return { kind: 'sl', targetId: pos.id };
             }
           }
           if (pos.takeProfit) {
             const tpy = priceToY(pos.takeProfit);
-            if (tpy !== null && Math.abs(sy - tpy) <= 6) {
+            if (tpy !== null && Math.abs(sy - tpy) <= tol) {
               return { kind: 'tp', targetId: pos.id };
             }
           }
@@ -603,10 +617,14 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
     (
       sx: number,
       sy: number,
-      ignoreGlobalLock = false
+      ignoreGlobalLock = false,
+      touchFriendly = false
     ): { id: string; mode: 'point' | 'move'; pointIndex: number } | null => {
       if (!drawingsVisible || (!ignoreGlobalLock && drawingsLocked)) return null;
       const p = { x: sx, y: sy };
+      const ptTol = touchFriendly ? 24 : 9;
+      const lineTol = touchFriendly ? 20 : 7;
+      const segTol = touchFriendly ? 20 : 8;
 
       for (let i = symbolDrawings.length - 1; i >= 0; i--) {
         const d = symbolDrawings[i];
@@ -618,29 +636,29 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
         const pts = screenPts as ScreenPoint[];
 
         for (let pi = 0; pi < pts.length; pi++) {
-          if (Math.hypot(p.x - pts[pi].x, p.y - pts[pi].y) <= 9) {
+          if (Math.hypot(p.x - pts[pi].x, p.y - pts[pi].y) <= ptTol) {
             return { id: d.id, mode: 'point', pointIndex: pi };
           }
         }
 
         if (d.type === 'hline' && pts[0]) {
-          if (Math.abs(p.y - pts[0].y) <= 7) return { id: d.id, mode: 'move', pointIndex: 0 };
+          if (Math.abs(p.y - pts[0].y) <= lineTol) return { id: d.id, mode: 'move', pointIndex: 0 };
         } else if (d.type === 'hray' && pts[0]) {
-          if (p.x >= pts[0].x - 6 && Math.abs(p.y - pts[0].y) <= 7) {
+          if (p.x >= pts[0].x - lineTol && Math.abs(p.y - pts[0].y) <= lineTol) {
             return { id: d.id, mode: 'move', pointIndex: 0 };
           }
         } else if (d.type === 'vline' && pts[0]) {
-          if (Math.abs(p.x - pts[0].x) <= 7) return { id: d.id, mode: 'move', pointIndex: 0 };
+          if (Math.abs(p.x - pts[0].x) <= lineTol) return { id: d.id, mode: 'move', pointIndex: 0 };
         } else if (d.type === 'cross_line' && pts[0]) {
-          if (Math.abs(p.x - pts[0].x) <= 7 || Math.abs(p.y - pts[0].y) <= 7) {
+          if (Math.abs(p.x - pts[0].x) <= lineTol || Math.abs(p.y - pts[0].y) <= lineTol) {
             return { id: d.id, mode: 'move', pointIndex: 0 };
           }
         } else if (d.type === 'price_label' && pts[0]) {
-          if (p.x >= pts[0].x - 10 && p.x <= pts[0].x + 110 && Math.abs(p.y - pts[0].y) <= 14) {
+          if (p.x >= pts[0].x - 14 && p.x <= pts[0].x + 120 && Math.abs(p.y - pts[0].y) <= Math.max(14, lineTol)) {
             return { id: d.id, mode: 'move', pointIndex: 0 };
           }
         } else if (d.type === 'text' && pts[0]) {
-          if (p.x >= pts[0].x - 8 && p.x <= pts[0].x + 150 && p.y >= pts[0].y - 20 && p.y <= pts[0].y + 10) {
+          if (p.x >= pts[0].x - 12 && p.x <= pts[0].x + 160 && p.y >= pts[0].y - 24 && p.y <= pts[0].y + 14) {
             return { id: d.id, mode: 'move', pointIndex: 0 };
           }
         } else if (d.type === 'ray' && pts.length >= 2) {
@@ -649,7 +667,7 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
           const scale = Math.max(width, height) * 2;
           const len = Math.hypot(dx, dy) || 1;
           const farPt = { x: pts[0].x + (dx / len) * scale, y: pts[0].y + (dy / len) * scale };
-          if (distToSegment(p, pts[0], farPt) <= 7) return { id: d.id, mode: 'move', pointIndex: 0 };
+          if (distToSegment(p, pts[0], farPt) <= lineTol) return { id: d.id, mode: 'move', pointIndex: 0 };
         } else if ((d.type === 'extended_line' || d.extendLeft || d.extendRight) && pts.length >= 2) {
           const dx = pts[1].x - pts[0].x;
           const dy = pts[1].y - pts[0].y;
@@ -663,7 +681,7 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
             d.type === 'extended_line' || d.extendRight
               ? { x: pts[0].x + (dx / len) * scale, y: pts[0].y + (dy / len) * scale }
               : pts[1];
-          if (distToSegment(p, pA, pB) <= 7) return { id: d.id, mode: 'move', pointIndex: 0 };
+          if (distToSegment(p, pA, pB) <= lineTol) return { id: d.id, mode: 'move', pointIndex: 0 };
         } else if (
           (d.type === 'rect' ||
             d.type === 'fib' ||
@@ -680,7 +698,8 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
           const maxX = Math.max(pts[0].x, pts[1].x);
           const minY = Math.min(pts[0].y, pts[1].y);
           const maxY = Math.max(pts[0].y, pts[1].y);
-          if (p.x >= minX - 8 && p.x <= maxX + 8 && p.y >= minY - 8 && p.y <= maxY + 8) {
+          const boxPad = touchFriendly ? 16 : 8;
+          if (p.x >= minX - boxPad && p.x <= maxX + boxPad && p.y >= minY - boxPad && p.y <= maxY + boxPad) {
             return { id: d.id, mode: 'move', pointIndex: 0 };
           }
         } else if ((d.type === 'long_pos' || d.type === 'short_pos') && pts.length >= 3) {
@@ -688,16 +707,17 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
           const maxX = Math.max(pts[0].x, pts[1].x);
           const minY = Math.min(pts[0].y, pts[1].y, pts[2].y);
           const maxY = Math.max(pts[0].y, pts[1].y, pts[2].y);
-          if (p.x >= minX - 6 && p.x <= maxX + 6 && p.y >= minY - 6 && p.y <= maxY + 6) {
+          const boxPad = touchFriendly ? 14 : 6;
+          if (p.x >= minX - boxPad && p.x <= maxX + boxPad && p.y >= minY - boxPad && p.y <= maxY + boxPad) {
             return { id: d.id, mode: 'move', pointIndex: 0 };
           }
         } else if (pts.length >= 2) {
           for (let j = 0; j < pts.length - 1; j++) {
-            if (distToSegment(p, pts[j], pts[j + 1]) <= 8) {
+            if (distToSegment(p, pts[j], pts[j + 1]) <= segTol) {
               return { id: d.id, mode: 'move', pointIndex: 0 };
             }
           }
-          if (d.type === 'triangle' && pts.length >= 3 && distToSegment(p, pts[2], pts[0]) <= 8) {
+          if (d.type === 'triangle' && pts.length >= 3 && distToSegment(p, pts[2], pts[0]) <= segTol) {
             return { id: d.id, mode: 'move', pointIndex: 0 };
           }
         }
@@ -708,7 +728,7 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
   );
 
   useEffect(() => {
-    onHitTestExpose?.((x, y) => hitTestDrawings(x, y, true)?.id ?? null);
+    onHitTestExpose?.((x, y) => hitTestDrawings(x, y, true, true)?.id ?? null);
   }, [onHitTestExpose, hitTestDrawings]);
 
   useEffect(() => {
@@ -2563,11 +2583,16 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
         ctx.setLineDash([]);
         ctx.globalAlpha = 1;
         for (const hp of pts) {
+          ctx.fillStyle = 'rgba(41, 98, 255, 0.22)';
+          ctx.beginPath();
+          ctx.arc(hp.x, hp.y, 9, 0, Math.PI * 2);
+          ctx.fill();
+
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#2962FF';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(hp.x, hp.y, 4.5, 0, Math.PI * 2);
+          ctx.arc(hp.x, hp.y, 5, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
@@ -2628,7 +2653,7 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
       );
     }
 
-    if (isBrushing && brushPointsRef.current.length > 1) {
+    if ((isBrushing || isBrushingRef.current) && brushPointsRef.current.length > 1) {
       drawSingle(
         activeTool === 'highlighter' ? 'highlighter' : 'brush',
         brushPointsRef.current,
@@ -2735,24 +2760,108 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
     ]
   );
 
+  const safeCapturePointer = (el: HTMLCanvasElement, pointerId: number) => {
+    try {
+      if (!el.hasPointerCapture(pointerId)) {
+        el.setPointerCapture(pointerId);
+      }
+    } catch {
+      // ignore if unsupported
+    }
+  };
+
+  const safeReleasePointer = (el: HTMLCanvasElement, pointerId: number) => {
+    try {
+      if (el.hasPointerCapture(pointerId)) {
+        el.releasePointerCapture(pointerId);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  // Touch-device support when activeTool === 'cursor':
+  // Allows dragging handles/selected drawings & SL/TP/Alert lines directly with finger without scrolling chart
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const parent = canvas?.parentElement;
+    if (!parent || !canvas) return;
+
+    const onParentPointerDown = (ev: PointerEvent) => {
+      if (ev.pointerType !== 'touch' || activeToolRef.current !== 'cursor') return;
+      if (dragStateRef.current || dragOrderLineRef.current) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+
+      // 1. Check SL/TP/Alert order lines with generous touch radius
+      const lineHit = hitTestOrderLines(y, true);
+      if (lineHit) {
+        ev.stopPropagation();
+        dragOrderLineRef.current = lineHit;
+        activePointerIdRef.current = ev.pointerId;
+        setHoverLineDrag(true);
+        safeCapturePointer(canvas, ev.pointerId);
+        return;
+      }
+
+      // 2. If a drawing is already selected, allow direct touch drag on its handles or body
+      if (selectedDrawingId) {
+        const hit = hitTestDrawings(x, y, false, true);
+        if (hit && hit.id === selectedDrawingId) {
+          const target = symbolDrawings.find((d) => d.id === hit.id);
+          const dataPt = screenToData(x, y, true);
+          if (target && dataPt) {
+            ev.stopPropagation();
+            dragStateRef.current = {
+              drawingId: target.id,
+              mode: hit.mode,
+              pointIndex: hit.pointIndex,
+              startPointer: dataPt,
+              originalPoints: target.points.map((pt) => ({ ...pt })),
+            };
+            activePointerIdRef.current = ev.pointerId;
+            setHoverInteractive(true);
+            safeCapturePointer(canvas, ev.pointerId);
+          }
+        }
+      }
+    };
+
+    parent.addEventListener('pointerdown', onParentPointerDown, { capture: true });
+    return () => {
+      parent.removeEventListener('pointerdown', onParentPointerDown, { capture: true });
+    };
+  }, [hitTestOrderLines, hitTestDrawings, selectedDrawingId, symbolDrawings, screenToData]);
+
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (e.button === 2) return;
+    if (activePointerIdRef.current !== null && activePointerIdRef.current !== e.pointerId) {
+      return;
+    }
 
+    const touchFriendly = e.pointerType === 'touch';
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const dataPt = screenToData(x, y, true);
+    const snapAllowed = activeTool !== 'brush' && activeTool !== 'highlighter';
+    const dataPt = screenToData(x, y, snapAllowed);
     if (!dataPt) return;
 
     if (activeTool === 'eraser') {
       e.stopPropagation();
-      const hit = hitTestDrawings(x, y, true);
+      e.preventDefault();
+      isErasingRef.current = true;
+      activePointerIdRef.current = e.pointerId;
+      safeCapturePointer(e.currentTarget, e.pointerId);
+      const hit = hitTestDrawings(x, y, true, touchFriendly);
       if (hit) removeDrawing(symbol, hit.id);
       return;
     }
 
     if (activeTool === 'cursor') {
-      const hit = hitTestDrawings(x, y);
+      const hit = hitTestDrawings(x, y, false, touchFriendly);
       if (hit) {
         e.stopPropagation();
         const target = symbolDrawings.find((d) => d.id === hit.id);
@@ -2765,16 +2874,18 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
             startPointer: dataPt,
             originalPoints: target.points.map((pt) => ({ ...pt })),
           };
-          e.currentTarget.setPointerCapture(e.pointerId);
+          activePointerIdRef.current = e.pointerId;
+          safeCapturePointer(e.currentTarget, e.pointerId);
           return;
         }
       }
 
-      const lineHit = hitTestOrderLines(y);
+      const lineHit = hitTestOrderLines(y, touchFriendly);
       if (lineHit) {
         e.stopPropagation();
         dragOrderLineRef.current = lineHit;
-        e.currentTarget.setPointerCapture(e.pointerId);
+        activePointerIdRef.current = e.pointerId;
+        safeCapturePointer(e.currentTarget, e.pointerId);
         return;
       }
 
@@ -2783,23 +2894,36 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
     }
 
     e.stopPropagation();
+    e.preventDefault();
 
     if (activeTool === 'ruler') {
+      activePointerIdRef.current = e.pointerId;
+      safeCapturePointer(e.currentTarget, e.pointerId);
       if (!rulerStart || (rulerStart && rulerEnd && draftPoints.length === 0)) {
         setRulerStart(dataPt);
         setRulerEnd(dataPt);
         setDraftPoints([dataPt]);
+        pointerDownInfoRef.current = {
+          x,
+          y,
+          pointerType: e.pointerType,
+          startedNewDraft: true,
+        };
       } else {
         setRulerEnd(dataPt);
         setDraftPoints([]);
+        pointerDownInfoRef.current = null;
       }
       return;
     }
 
     if (activeTool === 'brush' || activeTool === 'highlighter') {
+      isBrushingRef.current = true;
       setIsBrushing(true);
+      activePointerIdRef.current = e.pointerId;
       brushPointsRef.current = [dataPt];
-      e.currentTarget.setPointerCapture(e.pointerId);
+      safeCapturePointer(e.currentTarget, e.pointerId);
+      scheduleRender();
       return;
     }
 
@@ -2811,17 +2935,28 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
 
     if (activeTool === 'callout') {
       if (draftPoints.length === 0) {
+        activePointerIdRef.current = e.pointerId;
+        safeCapturePointer(e.currentTarget, e.pointerId);
         setDraftPoints([dataPt]);
+        setCursorPoint(dataPt);
+        pointerDownInfoRef.current = {
+          x,
+          y,
+          pointerType: e.pointerType,
+          startedNewDraft: true,
+        };
       } else {
         setTextDraft({ x, y, points: [draftPoints[0], dataPt], kind: 'callout' });
         setTextValue('');
         setDraftPoints([]);
+        pointerDownInfoRef.current = null;
       }
       return;
     }
 
     if (activeTool === 'polyline') {
       setDraftPoints((prev) => [...prev, dataPt]);
+      setCursorPoint(dataPt);
       return;
     }
 
@@ -2861,16 +2996,36 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
     const nextPts = [...draftPoints, dataPt];
 
     if (nextPts.length >= reqPts) {
+      pointerDownInfoRef.current = null;
       commitDrawing(activeTool, nextPts);
     } else {
+      activePointerIdRef.current = e.pointerId;
+      safeCapturePointer(e.currentTarget, e.pointerId);
       setDraftPoints(nextPts);
+      setCursorPoint(dataPt);
+      pointerDownInfoRef.current = {
+        x,
+        y,
+        pointerType: e.pointerType,
+        startedNewDraft: draftPoints.length === 0,
+      };
     }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) {
+      return;
+    }
+
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+
+    if (isErasingRef.current && activeTool === 'eraser') {
+      const hit = hitTestDrawings(x, y, true, e.pointerType === 'touch');
+      if (hit) removeDrawing(symbol, hit.id);
+      return;
+    }
 
     if (dragOrderLineRef.current && series) {
       const rawPrice = series.coordinateToPrice(y);
@@ -2916,6 +3071,33 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
       return;
     }
 
+    if (isBrushingRef.current) {
+      const nativeEv = e.nativeEvent as PointerEvent;
+      const coalesced =
+        typeof nativeEv.getCoalescedEvents === 'function'
+          ? nativeEv.getCoalescedEvents()
+          : [nativeEv];
+      const eventsToProcess = coalesced.length > 0 ? coalesced : [nativeEv];
+      let added = false;
+
+      for (const cev of eventsToProcess) {
+        const cx = cev.clientX - rect.left;
+        const cy = cev.clientY - rect.top;
+        const cpt = screenToData(cx, cy, false);
+        if (!cpt) continue;
+        const last = brushPointsRef.current[brushPointsRef.current.length - 1];
+        const lastScreen = last ? toScreen(last) : null;
+        if (!lastScreen || Math.hypot(cx - lastScreen.x, cy - lastScreen.y) >= 2.5) {
+          brushPointsRef.current.push(cpt);
+          added = true;
+        }
+      }
+      if (added) {
+        scheduleRender();
+      }
+      return;
+    }
+
     const pt = screenToData(x, y, true);
     if (!pt) return;
     setCursorPoint(pt);
@@ -2923,53 +3105,119 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
     if (activeTool === 'ruler' && draftPoints.length === 1) {
       setRulerEnd(pt);
     }
+  };
 
-    if (isBrushing) {
-      const last = brushPointsRef.current[brushPointsRef.current.length - 1];
-      if (!last || last.time !== pt.time || Math.abs(last.price - pt.price) > 0) {
-        brushPointsRef.current.push(pt);
-        render();
-      }
+  const finishBrushStroke = () => {
+    if (!isBrushingRef.current) return;
+    isBrushingRef.current = false;
+    setIsBrushing(false);
+    if (brushPointsRef.current.length >= 2) {
+      addDrawing({
+        id: generateId('drw'),
+        symbol,
+        targetIndicatorId,
+        type: activeTool === 'highlighter' ? 'highlighter' : 'brush',
+        points: [...brushPointsRef.current],
+        color: drawingColor,
+        lineWidth: drawingLineWidth,
+        lineStyle: drawingLineStyle,
+        createdAt: Date.now(),
+      });
     }
+    brushPointsRef.current = [];
+    finishToolUsage();
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) {
+      return;
+    }
+    activePointerIdRef.current = null;
+    isErasingRef.current = false;
+    safeReleasePointer(e.currentTarget, e.pointerId);
+
     if (dragOrderLineRef.current) {
       dragOrderLineRef.current = null;
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
+      setHoverLineDrag(false);
       return;
     }
 
     if (dragStateRef.current) {
       dragStateRef.current = null;
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
+      setHoverInteractive(false);
       return;
     }
 
-    if (isBrushing) {
-      setIsBrushing(false);
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
+    if (isBrushingRef.current) {
+      pointerDownInfoRef.current = null;
+      finishBrushStroke();
+      return;
+    }
+
+    // Hybrid Drag-to-Draw support (especially natural on mobile touchscreens):
+    // If user pressed & dragged >= 12px from initial point, complete 2-point / callout / ruler tools on release
+    const downInfo = pointerDownInfoRef.current;
+    pointerDownInfoRef.current = null;
+    if (downInfo && draftPoints.length === 1) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const dragDist = Math.hypot(x - downInfo.x, y - downInfo.y);
+
+      if (dragDist >= 12) {
+        const pt = screenToData(x, y, true);
+        if (!pt) return;
+
+        if (activeTool === 'ruler') {
+          setRulerEnd(pt);
+          setDraftPoints([]);
+          return;
+        }
+
+        if (activeTool === 'callout') {
+          setTextDraft({ x, y, points: [draftPoints[0], pt], kind: 'callout' });
+          setTextValue('');
+          setDraftPoints([]);
+          return;
+        }
+
+        const meta = DRAWING_TOOLS_CATALOG.find((t) => t.id === activeTool);
+        const reqPts = meta?.pointsRequired ?? 2;
+        if (reqPts === 2) {
+          commitDrawing(activeTool as Exclude<DrawingToolType, 'cursor' | 'eraser' | 'ruler'>, [
+            draftPoints[0],
+            pt,
+          ]);
+          return;
+        }
+        if (reqPts >= 3 && downInfo.startedNewDraft) {
+          setDraftPoints([draftPoints[0], pt]);
+          setCursorPoint(pt);
+          return;
+        }
       }
-      if (brushPointsRef.current.length > 2) {
-        addDrawing({
-          id: generateId('drw'),
-          symbol,
-          targetIndicatorId,
-          type: activeTool === 'highlighter' ? 'highlighter' : 'brush',
-          points: [...brushPointsRef.current],
-          color: drawingColor,
-          lineWidth: drawingLineWidth,
-          lineStyle: drawingLineStyle,
-          createdAt: Date.now(),
-        });
-      }
-      brushPointsRef.current = [];
-      finishToolUsage();
+    }
+  };
+
+  const handlePointerCancel = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) {
+      return;
+    }
+    activePointerIdRef.current = null;
+    isErasingRef.current = false;
+    pointerDownInfoRef.current = null;
+    safeReleasePointer(e.currentTarget, e.pointerId);
+
+    if (dragOrderLineRef.current) {
+      dragOrderLineRef.current = null;
+      setHoverLineDrag(false);
+    }
+    if (dragStateRef.current) {
+      dragStateRef.current = null;
+      setHoverInteractive(false);
+    }
+    if (isBrushingRef.current) {
+      finishBrushStroke();
     }
   };
 
@@ -3057,10 +3305,17 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
         onDoubleClick={handleDoubleClick}
         onContextMenu={handleContextMenu}
-        style={{ width, height }}
-        className={`absolute inset-0 z-10 ${
+        style={{
+          width,
+          height,
+          touchAction: isCanvasInteractive ? 'none' : 'pan-x pan-y',
+        }}
+        className={`absolute inset-0 z-10 select-none ${
+          isCanvasInteractive ? 'touch-none' : ''
+        } ${
           activeTool === 'eraser'
             ? 'pointer-events-auto cursor-cell'
             : activeTool !== 'cursor'
@@ -3074,31 +3329,54 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
       />
 
       {!targetIndicatorId && activeTool !== 'cursor' && activeToolMeta && (
-        <div className="pointer-events-none absolute bottom-10 left-3 z-20 rounded-md border border-[#2A2E39] bg-[#1E222D]/90 px-2.5 py-1 text-[11px] text-[#D1D4DC] shadow-lg backdrop-blur">
-          <span className="font-bold text-[#2962FF]">{activeToolMeta.label}</span>
+        <div className="pointer-events-auto absolute bottom-10 left-3 z-20 flex max-w-[calc(100%-24px)] flex-wrap items-center gap-1.5 rounded-lg border border-[#2A2E39] bg-[#1E222D]/95 px-2.5 py-1.5 text-[11px] text-[#D1D4DC] shadow-lg backdrop-blur">
+          <span className="font-bold text-[#4C82FF]">{activeToolMeta.label}</span>
           {activeToolMeta.pointsRequired > 1 && (
-            <span className="ml-1.5 font-mono text-[10px] text-[#00D4AA]">
+            <span className="font-mono text-[10px] text-[#00D4AA]">
               ({draftPoints.length}/{activeToolMeta.pointsRequired} pts)
             </span>
           )}
           {activeTool === 'polyline' && (
-            <span className="ml-1.5 text-[10px] text-[#787B86]">
-              Click vertices • Double-click to finish
-            </span>
+            <>
+              <span className="hidden sm:inline text-[10px] text-[#787B86]">
+                Tap vertices • Finish
+              </span>
+              {draftPoints.length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => commitDrawing('polyline', draftPoints)}
+                  className="rounded bg-[#089981] px-2 py-0.5 text-[10px] font-bold text-white hover:brightness-110"
+                >
+                  Done ({draftPoints.length})
+                </button>
+              )}
+            </>
           )}
-          {draftPoints.length > 0 && (
-            <span className="ml-2 text-[10px] text-[#787B86]">• Right-click / Esc to cancel</span>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (draftPoints.length > 0) {
+                setDraftPoints([]);
+                setRulerStart(null);
+                setRulerEnd(null);
+              } else {
+                setActiveTool('cursor');
+              }
+            }}
+            className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#D1D4DC] hover:bg-white/20"
+          >
+            {draftPoints.length > 0 ? 'Reset' : 'Exit Tool'}
+          </button>
         </div>
       )}
 
       {textDraft && (
         <div
           style={{
-            left: Math.min(textDraft.x, Math.max(12, width - 220)),
-            top: Math.min(textDraft.y, Math.max(12, height - 48)),
+            left: Math.max(8, Math.min(textDraft.x, Math.max(12, width - 236))),
+            top: Math.max(8, Math.min(textDraft.y, Math.max(12, height - 52))),
           }}
-          className="absolute z-30 flex items-center gap-1.5 rounded-lg border border-[#2962FF] bg-[#1E222D] p-1.5 shadow-xl"
+          className="absolute z-30 flex max-w-[calc(100%-16px)] items-center gap-1.5 rounded-lg border border-[#2962FF] bg-[#1E222D] p-1.5 shadow-xl"
         >
           <input
             autoFocus
@@ -3112,11 +3390,11 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
               }
             }}
             placeholder={textDraft.kind === 'callout' ? 'Callout note...' : 'Annotation text...'}
-            className="w-40 bg-transparent px-1.5 py-0.5 text-xs text-white outline-none placeholder:text-[#787B86]"
+            className="w-36 sm:w-44 bg-transparent px-1.5 py-0.5 text-xs text-white outline-none placeholder:text-[#787B86]"
           />
           <button
             onClick={commitTextDraft}
-            className="rounded bg-[#2962FF] px-2 py-0.5 text-[11px] font-medium text-white hover:bg-blue-500"
+            className="rounded bg-[#2962FF] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-500"
           >
             Save
           </button>

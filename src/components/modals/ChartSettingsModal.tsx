@@ -121,9 +121,9 @@ export const ChartSettingsModal: React.FC = () => {
           e.stopPropagation();
           if (tzDropdownOpen) setTzDropdownOpen(false);
         }}
-        className="apex-modal-card flex h-[min(560px,88vh)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/[0.98] dark:border-[#262E40] dark:bg-[#131823]/[0.98]"
+        className="apex-modal-card flex h-[min(580px,90dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/[0.98] dark:border-[#262E40] dark:bg-[#131823]/[0.98]"
       >
-        <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-3.5 dark:border-[#22293A]">
+        <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3 sm:px-5 sm:py-3.5 dark:border-[#22293A]">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#2962FF]/12 text-[#4C82FF] ring-1 ring-[#2962FF]/25">
               <Settings2 className="h-4 w-4" />
@@ -151,14 +151,14 @@ export const ChartSettingsModal: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid flex-1 min-h-0 grid-cols-1 sm:grid-cols-12">
-          <div className="border-b border-slate-200/80 p-2.5 sm:col-span-4 sm:border-b-0 sm:border-r dark:border-[#22293A] dark:bg-[#0D111A]/80 space-y-1 overflow-y-auto">
+        <div className="flex flex-1 min-h-0 flex-col sm:grid sm:grid-cols-12">
+          <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-slate-200/80 p-2 sm:col-span-4 sm:flex-col sm:space-y-1 sm:overflow-y-auto sm:border-b-0 sm:border-r sm:p-2.5 dark:border-[#22293A] dark:bg-[#0D111A]/80">
             {TABS.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={cn(
-                  'flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98]',
+                  'flex shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98] sm:w-full sm:py-2.5',
                   tab === t.id
                     ? 'bg-[#2962FF]/15 text-[#4C82FF] ring-1 ring-[#2962FF]/25'
                     : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#7D8596] dark:hover:bg-[#171E2C] dark:hover:text-white'
@@ -175,14 +175,14 @@ export const ChartSettingsModal: React.FC = () => {
             ))}
           </div>
 
-          <div className="overflow-y-auto p-4 sm:col-span-8 text-xs space-y-4">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:col-span-8 sm:p-4 text-xs space-y-4">
             {tab === 'symbol' && (
               <>
                 <div>
                   <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#787B86]">
                     Candles Body, Borders & Wicks
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <label className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 dark:border-[#2A2E39] dark:bg-[#131722]/40">
                       <span>Bullish Body</span>
                       <input
@@ -361,7 +361,7 @@ export const ChartSettingsModal: React.FC = () => {
                       className="accent-[#2962FF]"
                     />
                   </label>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span>Price Precision Override</span>
                     <div className="flex rounded bg-slate-100 p-0.5 dark:bg-[#131722]">
                       {(['auto', 0, 1, 2, 3, 4, 5] as const).map((p) => (
@@ -518,7 +518,7 @@ export const ChartSettingsModal: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <label className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-1.5 dark:border-[#2A2E39] dark:bg-[#131722]/40">
                     <span>Dark BG {settings.bgType === 'gradient' ? 'Top' : ''}</span>
                     <input
@@ -873,7 +873,7 @@ export const ChartSettingsModal: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-200/80 bg-slate-50/60 px-5 py-3 dark:border-[#22293A] dark:bg-[#0D111A]/80">
+        <div className="flex items-center justify-between border-t border-slate-200/80 bg-slate-50/60 px-4 py-2.5 sm:px-5 sm:py-3 dark:border-[#22293A] dark:bg-[#0D111A]/80">
           <button
             type="button"
             onClick={() => {

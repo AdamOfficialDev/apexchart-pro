@@ -24,11 +24,18 @@ export const App: React.FC = () => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
+  useEffect(() => {
+    // On mobile & tablet (<1024px), keep chart-first canvas unobstructed at launch
+    if (window.innerWidth < 1024 && useTradingStore.getState().rightSidebarTab !== null) {
+      useTradingStore.getState().setRightSidebarTab(null);
+    }
+  }, []);
+
   useHotkeys();
   useAlertMonitor();
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#EEF2F9] text-[#131722] transition-colors duration-200 selection:bg-[#2962FF]/25 selection:text-[#2962FF] dark:bg-[#090C12] dark:text-[#E2E6F0] dark:selection:text-white">
+    <div className="flex h-screen supports-[height:100dvh]:h-[100dvh] w-full flex-col overflow-hidden bg-[#EEF2F9] text-[#131722] transition-colors duration-200 selection:bg-[#2962FF]/25 selection:text-[#2962FF] dark:bg-[#090C12] dark:text-[#E2E6F0] dark:selection:text-white">
       <TopToolbar />
 
       <div className="flex flex-1 min-h-0 overflow-hidden">
